@@ -1,88 +1,50 @@
 
 #include "ft_printf.h"
-#include "libft.h"
 
-void	ft_putnbr_base(long int n, char *cad)
+void	ft_putptr(void *ptr, int *count)
 {
-	int		i;
+	unsigned long	num;
+
+	if (!ptr)
+		return (ft_putstr("0x0", count));
+	num = (unsigned long)ptr;
+	*count += write(1, "0x", 2);
+	ft_putnbr_hex(num, "0123456789abcdef", count);
+}
+void	ft_putnbr_hex(unsigned long n, char *cad, int *count)
+{
 	int		num;
 
-	i = 0;
 	num = 0;
-	while (cad[i])
-		i++;
-	if (n < 0)
-	{
-		write(1, "-", 1);
-		ft_putnbr_base(-n, cad);
-	}
+	if (n < 16)
+		*count += write(1, &cad[n], 1);
 	else
 	{
-		if (n < i)
-			write(1, &cad[n], 1);
-		else
-		{
-			num = n % i;
-			ft_putnbr_base(num / i, cad);
-			write(1, &cad[num], 1);
-		}
+		num = n % 16;
+		ft_putnbr_hex(n / 16, cad, count);
+		*count += write(1, &cad[num], 1);
 	}
 	return ;
 }
 
-void	ft_check2(va_list args, char const *s, int i)
+void	ft_check(va_list *args, char c, int *count)
 {
-	int		d;
-
-	if (s[i + 1] == 'd' || s[i + 1] == 'i')
-	{
-		d = va_arg(args, int);
-		ft_putnbr_fd(d, 1);
-	}
-	else if (s[i + 1] == 'x')
-	{
-		d = va_arg(args, int);
-		ft_putnbr_base(d, "0123456789abcdef");
-	}
-	else if (s[i + 1] == 'X')
-	{
-		d = va_arg(args, int);
-		ft_putnbr_base(d, "0123456789ABCDEF");
-	}
-	else if (s[i + 1] == 'u')
-	{
-		d = va_arg(args, int);
-		d = (unsigned int)d;
-		ft_putnbr_fd(d, 1);
-	}
-	else if (s[i + 1] == '%')
-		write(1, "%", 1);
-}
-
-void	ft_check(va_list args, char const *s, int i)
-{
-	char	c;
-	char	*p;
-	//void	*ptr;
-
-	if (s[i + 1]  == 'c')
-	{
-		c = va_arg(args, int);
-		write(1, &c, 1);
-	}
-	else if (s[i + 1]  == 's')
-	{
-		p = va_arg(args, char *);
-		ft_putstr_fd(p, 1);
-	}
-/*	else if (s[i + 1] == 'p')
-	{
-		ptr = va_arg(args, void *);
-		ft_putnbr_base(ptr, "0123456789abcdef");
-	}*/
-	
-	else
-		ft_check2(args, s, i);
+	if (c == '%')
+		ft_putchar('%', count);
+	else if (c  == 'c')
+		ft_putchar(va_arg(*args, int), count);
+	else if (c  == 's')
+		ft_putstr(va_arg(*args, char *), count);
+	else if (c == 'p')
+		ft_putptr(va_arg(*args, void *), count);
+	else if (c == 'i' || c == 'd')
+		ft_putnbr(va_arg(*args, int), count);
+	else if (c == 'x')
+		ft_putnbr_hex(va_arg(*args, unsigned int), "0123456789abcdef", count);	
+	else if (c == 'X')
+		ft_putnbr_hex(va_arg(*args, unsigned int), "0123456789ABCDEF", count);
+	else if (c == 'u')
+		ft_putnbr(va_arg(*args, unsigned int), count);
 	return ;
 }
 
@@ -90,27 +52,29 @@ int		ft_printf(char const *s, ...)
 {
 	va_list		args;
 	int			i;
+	int			count;
 
 	i = 0;
+	count = 0;
 	va_start(args, s);
 	while (s[i])
 	{
 		if (s[i] == '%')
 		{
-			ft_check(args, s, i);
 			i++;
+			ft_check(&args, s[i], &count);
 		}
 		else
-			write(1, &s[i], 1);
+			count += write(1, &s[i], 1);
 		i++;
 	}
 	va_end(args);
-	return (0);
+	return (count);
 }
-
+/*
 int	main(void)
 {
 	ft_printf("Esto funciona?");
 	return (0);
-}
+}*/
 
