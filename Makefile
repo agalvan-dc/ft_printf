@@ -12,7 +12,7 @@ RMFLAGS = rm -f
 
 NAME = libftprintf.a
 
-SOURCES = $(wildcard *.c)
+SOURCES = ft_printf.c ft_functions.c
 OBJECTS = $(SOURCES:.c=.o)
 
 all: $(NAME)
@@ -20,7 +20,7 @@ all: $(NAME)
 $(NAME): $(OBJECTS) 
 	$(AR) $(ARFLAGS) $(NAME) $(OBJECTS)
 
-%.o: %.c
+%.o: %.c ft_printf.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
