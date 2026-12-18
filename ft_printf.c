@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "libft.h"
+#include "ft_printf.h"
 
 void	ft_putptr(void *ptr, int *count)
 {
@@ -68,13 +68,16 @@ int	ft_printf(char const *s, ...)
 
 	i = 0;
 	count = 0;
-	va_start(args, s);
 	if (!s)
 		return (-1);
+	va_start(args, s);
 	while (s[i])
 	{
 		if (s[i] == '%' && s[i + 1] == '\0')
+		{
+			va_end(args);
 			return (-1);
+		}
 		if (s[i] == '%')
 		{
 			i++;
